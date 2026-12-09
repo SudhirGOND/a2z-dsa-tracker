@@ -4,20 +4,30 @@ import com.a2zdsatracker.model.Problem;
 import com.a2zdsatracker.state.TrackerState;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
+import com.intellij.openapi.application.ApplicationManager;
+import com.intellij.openapi.components.Service;
 
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.lang.reflect.Type;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 
-public class ProblemRepository {
+@Service(Service.Level.APP)
+public final class ProblemRepository {
 
     private final List<Problem> problems;
+    private final List<Runnable> changeListeners = new CopyOnWriteArrayList<>();
 
     public ProblemRepository() {
-        this.problems = loadProblems();
+        this.problems = Collections.unmodifiableList(loadProblems());
+    }
+
+    public static ProblemRepository getInstance() {
+        return ApplicationManager.getApplication().getService(ProblemRepository.class);
     }
 
     private List<Problem> loadProblems() {
@@ -25,7 +35,7 @@ public class ProblemRepository {
                      getClass().getClassLoader().getResourceAsStream("problems.json")) {
 
             if (inputStream == null) {
-                throw new RuntimeException("problems.json not found");
+                throw new IllegalStateException("problems.json not found on classpath");
             }
 
             try (InputStreamReader reader =
@@ -65,12 +75,40 @@ public class ProblemRepository {
     }
 
     public void markSolved(Problem problem, boolean solved) {
+        if (problem.isSolved() == solved) {
+            return;
+        }
         problem.setSolved(solved);
-        TrackerState.getInstance().getSolvedProblems().put(problem.getId(), solved);
+        if (solved) {
+            TrackerState.getInstance().getSolvedProblems().put(problem.getId(), true);
+        } else {
+            TrackerState.getInstance().getSolvedProblems().remove(problem.getId());
+        }
+        notifyListeners();
     }
 
     public void saveNote(Problem problem, String note) {
-        problem.setNotes(note);
-        TrackerState.getInstance().getProblemNotes().put(problem.getId(), note);
+        String normalized = note == null ? "" : note.trim();
+        problem.setNotes(normalized);
+        if (normalized.isEmpty()) {
+            TrackerState.getInstance().getProblemNotes().remove(problem.getId());
+        } else {
+            TrackerState.getInstance().getProblemNotes().put(problem.getId(), normalized);
+        }
+        notifyListeners();
+    }
+
+    public void addChangeListener(Runnable listener) {
+        changeListeners.add(listener);
+    }
+
+    public void removeChangeListener(Runnable listener) {
+        changeListeners.remove(listener);
+    }
+
+    private void notifyListeners() {
+        for (Runnable listener : changeListeners) {
+            listener.run();
+        }
     }
 }

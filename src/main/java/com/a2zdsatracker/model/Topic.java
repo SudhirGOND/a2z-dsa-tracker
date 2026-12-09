@@ -1,33 +1,36 @@
 package com.a2zdsatracker.model;
 
 public enum Topic {
-    BASICS("Learn the Basics", 54),
-    SORTING("Sorting Techniques", 7),
-    ARRAYS("Arrays", 40),
-    BINARY_SEARCH("Binary Search", 32),
-    STRINGS_BASIC("Strings (Basic)", 15),
-    LINKED_LIST("LinkedList", 31),
-    RECURSION("Recursion", 25),
-    BIT_MANIPULATION("Bit Manipulation", 18),
-    STACK_QUEUE("Stack & Queues", 30),
-    SLIDING_WINDOW("Sliding Window & Two Pointer", 12),
-    HEAPS("Heaps", 17),
-    GREEDY("Greedy", 15),
-    BINARY_TREES("Binary Trees", 38),
-    BST("Binary Search Trees", 16),
-    GRAPHS("Graphs", 53),
-    DP("Dynamic Programming", 55),
-    TRIES("Tries", 7),
-    STRINGS_ADVANCED("Strings (Advanced)", 9);
+    BASICS("Basics", "Learn the Basics"),
+    SORTING("Sorting Techniques", "Sorting Techniques"),
+    ARRAYS("Arrays", "Arrays"),
+    BINARY_SEARCH("Binary Search", "Binary Search"),
+    STRINGS("Strings", "Strings"),
+    LINKED_LIST("Linked List", "Linked List"),
+    RECURSION("Recursion", "Recursion"),
+    BIT_MANIPULATION("Bit Manipulation", "Bit Manipulation"),
+    STACK_QUEUE("Stack & Queue", "Stack & Queues"),
+    SLIDING_WINDOW("Two Pointers", "Sliding Window & Two Pointer"),
+    HEAPS("Heaps", "Heaps"),
+    GREEDY("Greedy Algorithms", "Greedy Algorithms"),
+    BINARY_TREES("Binary Tree", "Binary Trees"),
+    BST("Binary Search Tree", "Binary Search Trees"),
+    GRAPHS("Graphs", "Graphs"),
+    DP("Dynamic Programming", "Dynamic Programming"),
+    TRIES("Tries", "Tries");
 
+    private final String jsonKey;
     private final String displayName;
-    private final int totalProblems;
 
-    Topic(String displayName, int totalProblems) {
+    Topic(String jsonKey, String displayName) {
+        this.jsonKey = jsonKey;
         this.displayName = displayName;
-        this.totalProblems = totalProblems;
     }
 
+    public String getJsonKey() { return jsonKey; }
     public String getDisplayName() { return displayName; }
-    public int getTotalProblems() { return totalProblems; }
+
+    public boolean matches(String topicName) {
+        return topicName != null && (jsonKey.equalsIgnoreCase(topicName) || displayName.equalsIgnoreCase(topicName));
+    }
 }

@@ -1,7 +1,7 @@
 <idea-plugin>
     <id>com.a2zdsatracker</id>
     <name>DSA Sheet Tracker</name>
-    <vendor email="sudhirgonddhoom786@gmail.com" url="https://github.com/SudhirGOND">SUDHIR</vendor>
+    <vendor email="sudhirgonddhoom786@gmail.com" url="https://github.com/SudhirGOND">Sudhir Gond</vendor>
 
     <description><![CDATA[
         Track your Data Structures and Algorithms sheet progress directly inside your IDE.
@@ -29,3 +29,4 @@
                     factoryClass="com.a2zdsatracker.toolwindow.A2ZToolWindowFactory"/>
     </extensions>
 </idea-plugin>
+
